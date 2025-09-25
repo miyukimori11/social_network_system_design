@@ -1,0 +1,667 @@
+openapi: 3.0.4
+info:
+  title: Travel Social Network API
+  description: |-
+    API для взаимодействия с бэкендом социальной сети для путешественников.
+  version: 0.1.0
+externalDocs:
+  url: https://github.com/miyukimori11/social_network_system_design
+servers:
+  - url: https://localhost:8080/api/v1
+tags:
+  - name: user
+    description: Ручки для взаимодействия с профилем пользователя
+  - name: publications
+    description: Ручки для взаимодействия с постами
+  - name: comments
+    description: Ручки для взаимодействия с комментариями
+
+paths:
+  /user:
+    post:
+      tags: [user]
+      summary: Создание профиля
+      description: Создание нового профиля пользователя.
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResp'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      tags: [user]
+      summary: Получение информации о пользователе
+      description: Получение информации о пользователе по ID.
+      operationId: getUser
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResp'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      security:
+        - bearerAuth: [ ]
+      tags: [user]
+      summary: Изменение профиля
+      description: Изменение информации в профиле пользователя.
+      operationId: updateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResp'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /user/{user_id}/subscribers:
+    get:
+      tags: [user]
+      summary: Получение информации о подписчиках пользователя
+      description: Возвращает список подписчиков указанного пользователя.
+      operationId: getSubscribers
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: int32
+        - name: limit
+          in: query
+          schema:
+            type: string
+            format: int32
+            maximum: 1000
+            default: 30
+        - name: offset
+          in: query
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummaryArray'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /user/{user_id}/subscriptions:
+    get:
+      tags: [user]
+      summary: Получение информации о подписках пользователя
+      description: Возвращает список подписок указанного пользователя.
+      operationId: getSubscriptions
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: int32
+        - name: limit
+          in: query
+          schema:
+            type: string
+            format: int32
+            maximum: 1000
+            default: 30
+        - name: offset
+          in: query
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummaryArray'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /publications:
+    get:
+      security:
+        - bearerAuth: [ ]
+      tags: [publications]
+      summary: Получение публикаций
+      description: Получение информации о публикациях. Если не указан user_id или location_id — возвращаются публикации самого пользователя.
+      operationId: getPublications
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+            type: string
+            format: int32
+            nullable: true
+        - name: subscriptions
+          in: query
+          schema:
+            type: string
+            format: bool
+            nullable: true
+        - name: location_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+            nullable: true
+        - name: limit
+          in: query
+          schema:
+            type: string
+            format: int32
+            maximum: 1000
+            default: 10
+        - name: offset
+          in: query
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationArray'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      security:
+        - bearerAuth: [ ]
+      tags: [publications]
+      summary: Создание публикации
+      description: Создание новой публикации пользователя.
+      operationId: createPublication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publication'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      security:
+        - bearerAuth: [ ]
+      tags: [publications]
+      summary: Обновление публикации
+      description: Обновление существующей публикации.
+      operationId: updatePublication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationArray'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      security:
+        - bearerAuth: [ ]
+      tags: [publications]
+      summary: Удаление публикации
+      description: Удаление публикации по ID.
+      operationId: deletePublication
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationArray'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /publications/{publication_id}:
+    get:
+      tags: [publications]
+      summary: Просмотр публикации
+      description: Просмотр публикации по её ID.
+      operationId: getPublicationById
+      parameters:
+        - name: publication_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: int32
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publication'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /publications/{publication_id}/evaluation:
+    post:
+      security:
+        - bearerAuth: [ ]
+      tags: [publications]
+      summary: Оценить публикацию
+      description: Установка оценки публикации (+1 или -1). При повторном вызове отменяет оценку.
+      operationId: evaluatePublication
+      parameters:
+        - name: publication_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Evaluation'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /comments:
+    get:
+      tags: [comments]
+      summary: Получить комментарии
+      description: Получение комментариев к публикациям по их ID.
+      operationId: getComments
+      parameters:
+        - name: publication_ids
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: int32
+              maxLength: 1000
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comments'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      security:
+        - bearerAuth: [ ]
+      tags: [comments]
+      summary: Оставить комментарий
+      description: Создание нового комментария к публикации.
+      operationId: createComment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comments'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      security:
+        - bearerAuth: [ ]
+      tags: [comments]
+      summary: Редактировать комментарий
+      description: Обновление текста комментария.
+      operationId: updateComment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentReq'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comments'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      security:
+        - bearerAuth: [ ]
+      tags: [comments]
+      summary: Удалить комментарий
+      description: Удаление комментария по ID.
+      operationId: deleteComment
+      parameters:
+        - name: comment_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comments'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+
+components:
+  schemas:
+    Evaluation:
+      type: object
+      properties:
+        value:
+          type: integer
+          maximum: 1
+          minimum: -1
+    Comments:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/Comment"
+      example:
+        {
+          "1": {
+            "id": 1,
+            "text": texttext,
+            "userId": 1,
+            "userName": name
+          }
+        }
+    CommentReq:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        text:
+          type: string
+          maxLength: 500
+          minLength: 3
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        text:
+          type: string
+          maxLength: 500
+          minLength: 3
+        userId:
+          type: integer
+        userName:
+          type: string
+    UserResp:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        avatar:
+          type: string
+          example: https://path/to/avatar.webm
+        username:
+          type: string
+          example: theUser
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: James
+        email:
+          type: string
+          example: john@email.com
+        phone:
+          type: string
+          example: '12345'
+        subscribers:
+          type: integer
+          example: 1000
+          nullable: true
+        subscriptions:
+          type: integer
+          example: 1000
+          nullable: true
+    UserReq:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        avatar:
+          type: string
+          example: https://path/to/avatar.webm
+        username:
+          type: string
+          example: theUser
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: James
+        email:
+          type: string
+          example: john@email.com
+        password:
+          type: string
+          example: '12345'
+        phone:
+          type: string
+          example: '12345'
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        avatar:
+          type: string
+          example: https://path/to/avatar.webm
+        username:
+          type: string
+          example: theUser
+    UserSummaryArray:
+      type: array
+      items:
+        $ref: '#/components/schemas/UserSummary'
+    PublicationReq:
+      type: object
+      properties:
+        location_id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 1000
+        photos:
+          nullable: true
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            example: https://path/to/photo.webm
+    Publication:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        location_id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        karma:
+          type: integer
+        photos:
+          nullable: true
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            example: https://path/to/photo.webm
+    PublicationArray:
+      type: array
+      items:
+        $ref: '#/components/schemas/Publication'
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        type:
+          type: string
+        message:
+          type: string
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+#  requestBodies:
+
+#  responses:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
